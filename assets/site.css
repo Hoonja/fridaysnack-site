@@ -557,6 +557,45 @@ html:not([data-lang]) .lang-toggle { display: none; }
 .wave-panel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wave-panel.is-live svg { display: none; }
 
+/* AI checkup card: a tiny result sheet with a stamp */
+.chart-panel {
+  position: relative;
+  height: 128px;
+  border-radius: 14px;
+  border: var(--bw) solid var(--outline);
+  overflow: hidden;
+  background: #e3ebf6;
+  display: grid;
+  place-items: center;
+}
+.chart-sheet {
+  width: 62%;
+  margin-right: 16%;
+  background: #fdfdfb;
+  border: 2px solid #1b2533;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 5px;
+  transform: rotate(-2deg);
+  color: #1b2533;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+}
+.chart-sheet b { border-bottom: 2px solid #1b2533; padding-bottom: 3px; }
+.chart-sheet span { display: flex; align-items: center; gap: 8px; }
+.chart-sheet i { height: 6px; border-radius: 3px; background: #1f4e8c; }
+.chart-sheet em { font-style: normal; font-weight: 700; margin-left: auto; letter-spacing: 0; }
+.chart-sheet .ok { color: #2f7d4f; } .chart-sheet .mid { color: #b7791f; } .chart-sheet .bad { color: #c0392b; }
+.chart-stamp {
+  position: absolute; right: 12px; bottom: 14px;
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 3px solid #c0392b; color: #c0392b;
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 1.3rem;
+  transform: rotate(-12deg);
+}
+
 /* next snack: oven timer */
 .app-card--next {
   background: var(--st-tomato);
