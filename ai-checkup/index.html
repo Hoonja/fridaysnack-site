@@ -151,7 +151,7 @@ body { margin: 0; }
       return `<tr><td>${a.name}</td><td class="num">${val}</td><td class="num">${ref}</td><td class="j ${c}">${t}</td></tr>`;
     }).join('');
     const worst = AREAS[scores.indexOf(Math.max(...scores))];
-    shareText = `AI 의존도 정밀검진 결과: ${lv.title} (${total}/45점) · 가장 높은 항목은 ${worst.name}`;
+    shareText = `AI 의존도 정밀검진 결과: ${lv.title} (${total}/45점) · 가장 높은 항목은 ${worst.name}\nhttps://fridaysnack.vercel.app/ai-checkup/`;
     app.innerHTML = header(`수검자 ${name ? esc(name) : '익명'}`) + `
       <div class="verdict"><div><div class="label">종합 판정 · 총점 ${total} / 45</div><h2>${lv.title}</h2></div>
         <div class="stamp" aria-label="판정 ${lv.stamp}"><div><span>${total}</span>${lv.stamp}</div></div></div>
