@@ -132,6 +132,25 @@
 .sign b { font-family: var(--hand); font-size: 1.4rem; color: var(--blue); margin-left: 6px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .toast { font-size: .9rem; color: var(--ok); min-height: 1.2em; font-weight: 600; }
+.consent { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 2px solid var(--p-rule); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.consent input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--bad); }
+.consent span { font-weight: 700; font-size: .95rem; line-height: 1.45; }
+.consent small { display: block; font-weight: 400; color: var(--p-soft); font-size: .8rem; }
+.stats { border: 2.5px solid #2a1f1a; border-radius: 10px; background: #fff; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.stats h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; }
+.stats .rank { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.3; }
+.stats .rank b { white-space: nowrap; font-weight: 400; color: var(--bad); font-size: 1.25em; background: linear-gradient(transparent 62%, #ffe08a 62%); }
+.stats .hand { font-family: var(--hand); letter-spacing: var(--hand-ls); font-size: 1.3rem; line-height: 1.4; color: var(--blue); }
+.stats svg { width: 100%; height: auto; display: block; }
+.cmp { display: grid; gap: 6px; }
+.cmp div { display: grid; grid-template-columns: 6.6em 1fr; gap: 2px 8px; align-items: center; font-size: .82rem; }
+.cmp .bars { display: grid; gap: 3px; }
+.cmp i { display: block; height: 7px; border-radius: 4px; min-width: 3px; }
+.cmp i.me { background: var(--bad); } .cmp i.avg { background: #b9c6d6; }
+.cmp small { grid-column: 2; font-family: var(--typed); font-size: .72rem; color: var(--p-soft); }
+.fact { font-size: .9rem; background: #fff6e0; border-radius: 8px; padding: 8px 10px; }
+.legend { font-size: .72rem; color: var(--p-soft); display: flex; gap: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .back { text-align: center; margin: 22px 0 0; font-weight: 700; }
 .back a { color: var(--ink-soft); }
 @media (max-width: 420px) {
@@ -198,7 +217,9 @@
   const today = new Date();
   const ymd = `${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
   const chartNo = 'AI-' + String(today.getMonth()+1).padStart(2,'0') + String(today.getDate()).padStart(2,'0') + '-' + String(Math.floor(Math.random() * 900) + 100);
-  let answers = [], idx = 0, name = '', busy = false;
+  let answers = [], idx = 0, name = '', busy = false, join = true;
+  const MIN_N = 20; // 이보다 적으면 내 위치 대신 누적 인원만 보여준다
+  const SITE = 'https://fridaysnack.vercel.app/ai-checkup/';
 
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
   const NOTICE = '<p class="notice"><span><b>재미로 보는 검사</b>이며 의학적 진단이 아닙니다.</span></p>';
@@ -214,11 +235,12 @@
   function intro() {
     name = '';
     app.innerHTML = header('문진표', '접수') + NOTICE + `
-      <p class="lead">최근 한 달을 떠올리며 15개 문항에 답해 주세요. 결과는 건강검진 결과지 형식으로 나옵니다. 답변은 이 화면 밖으로 전송되지 않습니다.</p>
+      <p class="lead">최근 한 달을 떠올리며 15개 문항에 답해 주세요. 결과는 건강검진 결과지 형식으로 나옵니다.</p>
       <div class="field"><label for="nm">수검자 이름 (선택)</label><input id="nm" maxlength="12" placeholder="예: 김출근" autocomplete="off"></div>
+      <label class="consent"><input type="checkbox" id="join" checked><span>익명 통계에 내 결과 보태기<small>답변은 점수 집계에만 쓰이고 저장되지 않습니다. 이름은 보내지 않습니다. 끄면 통계만 구경합니다.</small></span></label>
       <div class="row"><button class="btn primary" id="go">문진 시작</button></div>
       <p class="meta-line">약 1분 소요 · 문항 15개</p>`;
-    document.getElementById('go').onclick = () => { name = document.getElementById('nm').value.trim(); answers = []; idx = 0; busy = false; ask(); };
+    document.getElementById('go').onclick = () => { name = document.getElementById('nm').value.trim(); join = document.getElementById('join').checked; answers = []; idx = 0; busy = false; ask(); };
   }
 
   function ask() {
@@ -245,7 +267,7 @@
 
   function judge(s) { return s <= 3 ? ['정상', 'ok'] : s <= 6 ? ['경계', 'mid'] : ['주의', 'bad']; }
 
-  let shareText = '';
+  let shareText = '', shareHead = '';
   function result() {
     const scores = AREAS.map((a, ai) => answers.filter((_, i) => QUESTIONS[i].ai === ai).reduce((x, y) => x + y, 0));
     const total = scores.reduce((x, y) => x + y, 0);
@@ -257,11 +279,13 @@
       return `<tr><td>${a.name}</td><td class="num">${val}</td><td class="num">${ref}</td><td class="j ${c}"><span>${t}</span></td></tr>`;
     }).join('');
     const worst = AREAS[scores.indexOf(Math.max(...scores))];
-    shareText = `AI 의존도 정밀검진 결과: ${lv.title} (${total}/45점) · 가장 높은 항목은 ${worst.name}\nhttps://fridaysnack.vercel.app/ai-checkup/`;
+    shareHead = `AI 의존도 정밀검진 결과: ${lv.title} (${total}/45점) · 가장 높은 항목은 ${worst.name}`;
+    shareText = `${shareHead}\n${SITE}`;
     app.innerHTML = header('결과지', '판정 완료') + `
       <div class="verdict"><div class="k">종합 판정 · 총점 ${total} / 45</div><h2>${lv.title}</h2>
         <div class="stamp" aria-label="판정 ${lv.stamp}"><div><span>${total}</span>${lv.stamp}</div></div></div>
       <div class="tbl"><table><thead><tr><th>검사 항목</th><th>측정치</th><th>참고치</th><th>판정</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="stats" id="stats"><h3>다른 수검자와 비교</h3><p class="meta-line">통계를 불러오는 중…</p></div>
       <div class="note"><h3>종합 소견</h3><p class="hand">${lv.note} 특히 <b>${worst.name}</b> 수치가 가장 높게 나왔습니다.</p></div>
       <div class="note rx"><h3>처방</h3><ul>${lv.rx.map(r => `<li>${r}</li>`).join('')}</ul></div>
       <p class="sign">담당의<b>Dr. Snack</b></p>
@@ -275,6 +299,65 @@
       catch (e) { t.textContent = shareText; }
     };
     app.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    loadStats(total, scores);
+  }
+
+  // 익명 통계: 보태기를 켰고 오늘 아직 안 보탰으면 답 15개만 보낸다. 실패하면 통계 칸만 조용히 뺀다.
+  function loadStats(total, scores) {
+    const box = document.getElementById('stats');
+    let joined = '';
+    try { joined = localStorage.getItem('ac-joined') || ''; } catch (e) { /* 저장소 없음 */ }
+    const doJoin = join && joined !== ymd;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    fetch('/api/checkup/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+      body: JSON.stringify(doJoin ? { join: true, answers: answers.slice() } : { join: false }) })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(d => {
+        clearTimeout(timer);
+        if (d.counted) { try { localStorage.setItem('ac-joined', ymd); } catch (e) { /* 무시 */ } }
+        if (box.isConnected) renderStats(box, d.stats, total, scores, d.counted);
+      })
+      .catch(() => { clearTimeout(timer); if (box.isConnected) box.remove(); });
+  }
+
+  function renderStats(box, s, total, scores, counted) {
+    const sum = (x, y) => x + y;
+    const n = s.n;
+    const note = counted ? '내 결과도 방금 통계에 보탰어요.' : join ? '오늘은 이미 통계에 보태셔서 이번엔 구경만 해요.' : '이번 결과는 통계에 보태지 않았어요.';
+    if (n < MIN_N) {
+      box.innerHTML = `<h3>다른 수검자와 비교</h3><p class="hand">지금까지 ${n.toLocaleString()}명이 검진받았어요. ${MIN_N}명이 모이면 내 위치를 알려 드릴게요!</p><p class="meta-line">${note}</p>`;
+      return;
+    }
+    const top = Math.max(1, Math.round(s.total.slice(total).reduce(sum, 0) / n * 100));
+    const bottom = Math.max(1, Math.round(s.total.slice(0, total + 1).reduce(sum, 0) / n * 100));
+    const rank = top <= 50 ? `상위 ${top}%` : `하위 ${bottom}%`;
+    // 5점 단위 9칸 분포 (마지막 칸 40–45)
+    const bins = Array.from({ length: 9 }, (_, b) => s.total.slice(b * 5, b === 8 ? 46 : b * 5 + 5).reduce(sum, 0));
+    const mine = Math.min(8, Math.floor(total / 5)), peak = Math.max(...bins, 1);
+    const bw = 300 / 9;
+    const bars = bins.map((c, b) => {
+      const h = Math.max(2, c / peak * 84), x = b * bw + 4, y = 104 - h;
+      const me = b === mine;
+      return `<rect x="${x}" y="${y}" width="${bw - 8}" height="${h}" rx="3" fill="${me ? '#c2371f' : '#cfe3ff'}" stroke="#2a1f1a" stroke-width="1.5"/>` +
+        `<text x="${x + (bw - 8) / 2}" y="117" text-anchor="middle" font-size="9" fill="#6b5a4e" font-family="Nanum Gothic Coding, monospace">${b * 5}</text>` +
+        (me ? `<text x="${x + (bw - 8) / 2}" y="${Math.max(14, y - 6)}" text-anchor="middle" font-size="17" font-weight="700" fill="#c2371f" font-family="Gaegu, cursive">나↓</text>` : '');
+    }).join('');
+    const cmp = AREAS.map((a, i) => {
+      const avg = s.area[i].reduce((x, c, sc) => x + c * sc, 0) / n;
+      const fmt = v => a.unit === '%' ? Math.round(v / 9 * 100) + '%' : (v * 11.1).toFixed(1) + 'pt';
+      return `<div><span>${a.name}</span><span class="bars"><i class="me" style="width:${scores[i] / 9 * 100}%"></i><i class="avg" style="width:${avg / 9 * 100}%"></i></span><small>나 ${fmt(scores[i])} · 평균 ${fmt(avg)}</small></div>`;
+    }).join('');
+    const shares = s.q.map(c => (c[2] + c[3]) / n);
+    const fq = shares.indexOf(Math.max(...shares));
+    box.innerHTML = `<h3>다른 수검자와 비교</h3>
+      <p class="rank">수검자 ${n.toLocaleString()}명 중 의존도 <b>${rank}</b></p>
+      <svg viewBox="0 0 300 122" role="img" aria-label="총점 분포. 내 점수 ${total}점은 ${mine * 5}점대 칸에 있습니다."><line x1="0" y1="104.5" x2="300" y2="104.5" stroke="#2a1f1a" stroke-width="1.5"/>${bars}</svg>
+      <div class="legend"><span><i style="background:#c2371f"></i>나</span><span><i style="background:#b9c6d6"></i>전체 평균</span></div>
+      <div class="cmp">${cmp}</div>
+      <p class="fact">수검자의 <b>${Math.round(shares[fq] * 100)}%</b>가 이 문항에 "자주" 이상으로 답했어요: “${QUESTIONS[fq].text}”</p>
+      <p class="meta-line">${note}</p>`;
+    shareText = `${shareHead} · 수검자 중 ${rank}\n${SITE}`;
   }
 
   intro();
