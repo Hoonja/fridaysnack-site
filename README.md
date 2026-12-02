@@ -152,3 +152,10 @@ After deploy, check that these URLs return 200 before submitting to App Review:
 - No trackers, analytics, cookies, or third-party scripts. The only external
   request is Google Fonts (Jua + IBM Plex Sans KR).
 - The only contact address on the site is fsnack.support@gmail.com.
+
+## Buy us a snack (KakaoPay)
+
+Every `<a data-tip>` points at the KakaoPay code link (no bank account number in it).
+`/assets/tip.js` lets phones follow the link and shows `/assets/tip-qr.svg` in a dialog
+elsewhere. The QR was generated from the same link with error correction H and the cookie
+logo in the middle; if the link changes, regenerate the QR and update every `data-tip` href.

@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Jua&family=Gaegu:wght@400;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/tip.js" defer></script>
 <style>
 /* Layout: 사이트 공용 헤더 → 클립보드에 끼운 문진 차트 한 장 → 공용 푸터.
    차트 종이는 실물처럼 다크 모드에서도 밝은 종이로 둔다. */
@@ -191,6 +192,7 @@
     <ul>
       <li><a href="/">FridaySnack</a></li>
       <li><a href="/#contact">아이디어 보내기</a></li>
+      <li><a href="https://qr.kakaopay.com/281006011199776481009950" data-tip>간식 사주기 🍪</a></li>
     </ul>
   </div>
 </footer>
@@ -291,7 +293,8 @@
       <p class="sign">담당의<b>Dr. Snack</b></p>
       ${NOTICE}
       <div class="row"><button class="btn primary" id="copy">결과 복사</button><button class="btn ghost" id="again">다시 검진</button></div>
-      <p class="toast" id="toast" aria-live="polite"></p>`;
+      <p class="toast" id="toast" aria-live="polite"></p>
+      <p class="tip-line">검진이 재밌었다면, <a href="https://qr.kakaopay.com/281006011199776481009950" data-tip>Dr. Snack에게 간식 하나 사 주기 🍪</a></p>`;
     document.getElementById('again').onclick = () => { intro(); window.scrollTo({ top: 0 }); };
     document.getElementById('copy').onclick = () => {
       const t = document.getElementById('toast');
