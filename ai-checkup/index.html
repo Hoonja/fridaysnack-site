@@ -153,9 +153,9 @@
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .back { text-align: center; margin: 22px 0 0; font-weight: 700; }
 .back a { color: var(--ink-soft); }
-/* 공유 FAB: 넓은 화면에선 차트 판 오른쪽 바깥, 좁은 화면에선 우하단 모서리에 뜬다. */
-.share { position: fixed; z-index: 20; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; }
-@media (min-width: 820px) { .share { right: auto; left: calc(50% + 312px); bottom: 40px; flex-direction: column-reverse; align-items: flex-start; } }
+/* 공유 FAB: 클립보드 판의 오른쪽 위 모서리에 스티커처럼 붙어 있다. 말풍선은 버튼 왼쪽에 뜬다. */
+.share { position: absolute; z-index: 3; top: -24px; right: -20px; display: flex; align-items: center; gap: 10px; }
+@media (max-width: 720px) { .share { right: -6px; } }
 .share-fab {
   width: 64px; height: 64px; border-radius: 50%; border: var(--bw) solid #2a1f1a; background: #f5b82e; color: #2a1f1a;
   box-shadow: 4px 4px 0 var(--shadow-c); cursor: pointer; display: grid; place-items: center; align-content: center; gap: 1px; padding: 0;
@@ -202,19 +202,18 @@
   <div class="wrap">
     <div class="board">
       <div class="clip" aria-hidden="true"></div>
+      <div class="share">
+        <p class="share-tip" id="share-tip" role="status" aria-live="polite"></p>
+        <button class="share-fab" id="share-fab" type="button" aria-label="공유하기: 검진 주소 복사" title="공유하기">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>공유</span>
+        </button>
+      </div>
       <section class="chart" id="app" aria-live="polite"></section>
     </div>
     <p class="back"><a href="/">← FridaySnack의 다른 간식 보기</a></p>
   </div>
 </main>
-
-<div class="share">
-  <p class="share-tip" id="share-tip" role="status" aria-live="polite"></p>
-  <button class="share-fab" id="share-fab" type="button" aria-label="공유하기: 검진 주소 복사" title="공유하기">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-    <span>공유</span>
-  </button>
-</div>
 
 <footer class="site-footer">
   <div class="wrap">
