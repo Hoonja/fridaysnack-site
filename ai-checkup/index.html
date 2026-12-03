@@ -153,6 +153,29 @@
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .back { text-align: center; margin: 22px 0 0; font-weight: 700; }
 .back a { color: var(--ink-soft); }
+/* 공유 FAB: 넓은 화면에선 차트 판 오른쪽 바깥, 좁은 화면에선 우하단 모서리에 뜬다. */
+.share { position: fixed; z-index: 20; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; }
+@media (min-width: 820px) { .share { right: auto; left: calc(50% + 312px); bottom: 40px; flex-direction: column-reverse; align-items: flex-start; } }
+.share-fab {
+  width: 64px; height: 64px; border-radius: 50%; border: var(--bw) solid #2a1f1a; background: #f5b82e; color: #2a1f1a;
+  box-shadow: 4px 4px 0 var(--shadow-c); cursor: pointer; display: grid; place-items: center; align-content: center; gap: 1px; padding: 0;
+  font: 400 .78rem/1 var(--font-display); transition: transform .2s var(--spring), box-shadow .15s; flex: none;
+}
+.share-fab svg { width: 24px; height: 24px; fill: #fffdf6; stroke: #2a1f1a; stroke-width: 2.2; stroke-linecap: round; }
+.share-fab:hover { transform: translate(-1px, -2px) rotate(-8deg); box-shadow: 6px 6px 0 var(--shadow-c); }
+.share-fab:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow-c); }
+.share-fab:focus-visible { outline: 3px solid #2a5ea8; outline-offset: 3px; }
+.share-tip {
+  margin: 0; max-width: min(240px, calc(100vw - 110px)); background: #fffdf6; color: #2a1f1a; border: 2.5px solid #2a1f1a; border-radius: 10px;
+  padding: 6px 10px; font-weight: 700; font-size: .88rem; box-shadow: 3px 3px 0 #2a1f1a; overflow-wrap: anywhere;
+  opacity: 0; transform: translateY(6px) scale(.9); pointer-events: none; transition: opacity .15s, transform .25s var(--spring);
+}
+.share-tip:empty { display: none; }
+.share-tip.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.share-tip.is-url { font: 400 .78rem/1.4 "Nanum Gothic Coding", ui-monospace, monospace; user-select: all; }
+@media (prefers-reduced-motion: reduce) { .share-fab, .share-tip { transition: none; } }
+@media print { .share { display: none; } }
+
 @media (max-width: 420px) {
   .chart { padding: 22px 12px 18px 26px; }
   .c-info dd { font-size: 1.1rem; }
@@ -184,6 +207,14 @@
     <p class="back"><a href="/">← FridaySnack의 다른 간식 보기</a></p>
   </div>
 </main>
+
+<div class="share">
+  <p class="share-tip" id="share-tip" role="status" aria-live="polite"></p>
+  <button class="share-fab" id="share-fab" type="button" aria-label="공유하기: 검진 주소 복사" title="공유하기">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+    <span>공유</span>
+  </button>
+</div>
 
 <footer class="site-footer">
   <div class="wrap">
@@ -231,6 +262,30 @@
       <div><dt>검진일</dt><dd class="typed">${ymd}</dd></div>
       <div><dt>진행</dt><dd class="typed">${sub}</dd></div>
     </dl>`;
+
+  // 클립보드 API가 막힌 환경(구형 브라우저, 인앱 웹뷰)은 execCommand로, 그것도 안 되면 주소를 그대로 보여준다.
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise((ok, fail) => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      let done = false;
+      try { done = document.execCommand('copy'); } catch (e) { /* 미지원 */ }
+      ta.remove();
+      done ? ok() : fail();
+    });
+  }
+  const fab = document.getElementById('share-fab'), tip = document.getElementById('share-tip');
+  let tipTimer;
+  fab.onclick = () => copyText(SITE).then(
+    () => { tip.textContent = '주소를 복사했어요!'; tip.classList.remove('is-url'); },
+    () => { tip.textContent = SITE; tip.classList.add('is-url'); }
+  ).then(() => {
+    tip.classList.add('is-on');
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => tip.classList.remove('is-on'), tip.classList.contains('is-url') ? 6000 : 2200);
+  });
 
   function intro() {
     name = '';
@@ -295,8 +350,7 @@
     document.getElementById('again').onclick = () => { intro(); window.scrollTo({ top: 0 }); };
     document.getElementById('copy').onclick = () => {
       const t = document.getElementById('toast');
-      try { navigator.clipboard.writeText(shareText).then(() => t.textContent = '결과를 복사했습니다.', () => t.textContent = shareText); }
-      catch (e) { t.textContent = shareText; }
+      copyText(shareText).then(() => t.textContent = '결과를 복사했습니다.', () => t.textContent = shareText);
     };
     app.scrollIntoView({ block: 'start', behavior: 'smooth' });
     loadStats(total, scores);
