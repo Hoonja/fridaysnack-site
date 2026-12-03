@@ -153,9 +153,11 @@
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .back { text-align: center; margin: 22px 0 0; font-weight: 700; }
 .back a { color: var(--ink-soft); }
-/* 공유 FAB: 클립보드 판의 오른쪽 위 모서리에 스티커처럼 붙어 있다. 말풍선은 버튼 왼쪽에 뜬다. */
-.share { position: absolute; z-index: 3; top: -24px; right: -20px; display: flex; align-items: center; gap: 10px; }
-@media (max-width: 720px) { .share { right: -6px; } }
+/* 공유 FAB: 넓은 화면에선 판 오른쪽 바깥에 판 윗선과 높이를 맞춰 띄우고(말풍선은 아래),
+   좁은 화면에선 판 위 오른쪽(집게 옆 빈자리)에 띄운다(말풍선은 왼쪽). 판과 색이 비슷해 겹치지 않게 둔다. */
+.share { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; animation: bob 3.2s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { translate: 0 0; rotate: -3deg; } 50% { translate: 0 -7px; rotate: 3deg; } }
+@media (min-width: 900px) { .share { top: 0; left: calc(100% + 22px); flex-direction: column; } .share-tip { max-width: 190px; } }
 .share-fab {
   width: 64px; height: 64px; border-radius: 50%; border: var(--bw) solid #2a1f1a; background: #f5b82e; color: #2a1f1a;
   box-shadow: 4px 4px 0 var(--shadow-c); cursor: pointer; display: grid; place-items: center; align-content: center; gap: 1px; padding: 0;
@@ -173,8 +175,14 @@
 .share-tip:empty { display: none; }
 .share-tip.is-on { opacity: 1; transform: none; pointer-events: auto; }
 .share-tip.is-url { font: 400 .78rem/1.4 "Nanum Gothic Coding", ui-monospace, monospace; user-select: all; }
-@media (prefers-reduced-motion: reduce) { .share-fab, .share-tip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .share { animation: none; } .share-fab, .share-tip { transition: none; } }
 @media print { .share { display: none; } }
+@media (max-width: 899.98px) {
+  .clinic { padding-top: 76px; }
+  .share { right: 4px; bottom: calc(100% + 14px); flex-direction: row-reverse; }
+  .share-fab { width: 54px; height: 54px; }
+  .share-fab svg { width: 20px; height: 20px; }
+}
 
 @media (max-width: 420px) {
   .chart { padding: 22px 12px 18px 26px; }
