@@ -87,6 +87,9 @@ body {
   overflow-wrap: anywhere;
   overflow-x: hidden;
 }
+/* 내용이 짧은 페이지에서도 푸터가 화면 맨 아래에 붙도록: body를 세로 flex로 두고 main이 남는 높이를 채운다. */
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; }
 
 img, svg { display: block; max-width: 100%; }
 
